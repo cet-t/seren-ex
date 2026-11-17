@@ -9,7 +9,7 @@ pub mod __private {
 }
 
 pub use config::{
-    CommandRegistration, CommonCommands, FrameworkConfig, PresenceOptions, SetupOptions,
+    CommandRegistration, CommonCommands, FrameworkConfig, PresenceOptions, SetupFn, SetupOptions,
     StartOptions,
 };
 
@@ -48,6 +48,9 @@ pub fn setup<'a>(
             CommandRegistration::Global => register_globally(ctx, commands).await?,
             CommandRegistration::Guild(guild) => register_in_guild(ctx, commands, guild).await?,
             CommandRegistration::None => {}
+        }
+        if let Some(custom) = options.custom {
+            custom(ctx, ready, fw).await?;
         }
         Ok(Default::default())
     })
@@ -90,7 +93,14 @@ pub fn client_builder(options: StartOptions<'_>) -> anyhow::Result<ClientBuilder
 ///                 presence: None,
 ///                 registration: CommandRegistration::Global,
 ///                 log_ready: true,
-///             },
+///                 custom: None,
+///             }
+///             .setup(|_ctx, ready, _fw| {
+///                 Box::pin(async move {
+///                     println!("{} is ready", ready.user.name);
+///                     Ok(())
+///                 })
+///             }),
 ///         },
 ///     }).await
 /// }
