@@ -12,11 +12,18 @@ pub(crate) async fn greet(ctx: Context<'_>) -> anyhow::Result<()> {
     crate::info!("{}: {}", stringify!(self::greet), ctx.author().name);
     is_bot!(ctx);
 
-    const GREETINGS: [&str; 3] = ["Hello", "こんにちは", "謝謝"];
+    const GREETINGS: &[&str] = &[
+        "Hello",
+        "こんにちは",
+        "你好",
+        "안녕하세요",
+        "Hola",
+        "Bonjour",
+    ];
 
     let now = chrono::Utc::now();
     let mut rng = moelle_a::Sfc64::from(now.timestamp() as u64);
-    let reply = reply!("{}", rng.choice(&GREETINGS).unwrap_or(&"挨拶しないマン"));
+    let reply = reply!("{}", rng.choice(GREETINGS).unwrap_or(&"挨拶しないマン"));
     ctx.send(reply).await?;
 
     Ok(())
