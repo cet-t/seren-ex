@@ -23,3 +23,12 @@ impl From<Bool> for bool {
         }
     }
 }
+
+impl Bool {
+    pub const fn get(self) -> bool {
+        match self {
+            Self::True => true,
+            Self::False => false,
+        }
+    }
+}
