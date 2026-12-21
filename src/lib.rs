@@ -17,8 +17,11 @@ use poise::Framework;
 use poise::builtins::{register_globally, register_in_guild};
 use serenity::all::{ClientBuilder, Ready};
 
-#[derive(Debug, Clone, Copy, Default)]
-pub struct Data;
+#[derive(Debug, Clone, Copy)]
+pub struct Data {
+    pub bot_id: serenity::model::id::UserId,
+}
+
 pub type Context<'a> = poise::Context<'a, crate::Data, anyhow::Error>;
 pub type Command = poise::Command<crate::Data, anyhow::Error>;
 
@@ -52,7 +55,9 @@ pub fn setup<'a>(
         if let Some(custom) = options.custom {
             custom(ctx, ready, fw).await?;
         }
-        Ok(Default::default())
+        Ok(self::Data {
+            bot_id: ready.user.id,
+        })
     })
 }
 
